@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        #pinkboard {
+            z-index: -1;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: black;
+        }
+
+        /* 照片轮播容器 */
+        .photo-slider {
+            position: relative;
+            width: 80vw;
+            height: 70vh;
+            max-width: 800px;
+            max-height: 600px;
+            margin: 10vh auto 0;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.7);
+        }
+
+        /* 照片样式 - 增加加载过渡 */
+        .photo-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: all 1.5s ease-in-out;
+            transform: scale(0.8) rotate(-5deg);
+            object-fit: cover;
+            border-radius: 15px;
+            /* 图片加载时隐藏，避免空白闪烁 */
+            visibility: hidden;
+        }
+
+        /* 活跃照片样式 */
+        .photo-item.active {
+            opacity: 1;
+            transform: scale(1) rotate(0);
+            z-index: 10;
+            visibility: visible;
+        }
+
+        /* 导航指示器 */
+        .slider-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background-color: #ff69b4;
+            transform: scale(1.3);
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        /* 控制按钮 - 隐藏 */
+        .slider-controls {
+            display: none;
+        }
+
+        /* 标题样式 */
+        .birthday-title {
+            text-align: center;
+            color: #ff69b4;
+            font-size: 36px;
+            margin-top: 20px;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.8);
+            font-family: 'Arial', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        /* 加载中提示样式 - 新增 */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ff69b4;
+            font-size: 24px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* 加载动画 - 新增 */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 105, 180, 0.3);
+            border-top: 5px solid #ff69b4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 图片加载失败提示 - 新增 */
+        .img-error {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            z-index: 5;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="pinkboard" width="100vw" height="100vh"></canvas>
+
+    <h1 class="birthday-title">生日快乐 🎂</h1>
+
+    <!-- 照片轮播容器 -->
+    <div class="photo-slider">
+        <!-- 加载中提示 - 新增 -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+            <p>照片加载中... 请稍候</p>
+            <p id="loadProgress">0/12</p>
+        </div>
+
+        <!-- 12张照片 -->
+        <img src="./img/p4.jpg" alt="照片1" class="photo-item active">
+        <img src="./img/p5.jpg" alt="照片2" class="photo-item">
+        <img src="./img/p6.jpg" alt="照片3" class="photo-item">
+        <img src="./img/p15.jpg" alt="照片4" class="photo-item">
+        <img src="./img/p8.jpg" alt="照片5" class="photo-item">
+        <img src="./img/p9.jpg" alt="照片6" class="photo-item">
+        <img src="./img/p10.jpg" alt="照片7" class="photo-item">
+        <img src="./img/p11.jpg" alt="照片8" class="photo-item">
+        <img src="./img/p12.jpg" alt="照片9" class="photo-item">
+        <img src="./img/p13.jpg" alt="照片10" class="photo-item">
+        <img src="./img/p14.jpg" alt="照片11" class="photo-item">
+        <img src="./img/p16.jpg" alt="照片12" class="photo-item">
+
+        <!-- 导航指示器 -->
+        <div class="slider-nav">
+            <span class="nav-dot active" data-index="0"></span>
+            <span class="nav-dot" data-index="1"></span>
+            <span class="nav-dot" data-index="2"></span>
+            <span class="nav-dot" data-index="3"></span>
+            <span class="nav-dot" data-index="4"></span>
+            <span class="nav-dot" data-index="5"></span>
+            <span class="nav-dot" data-index="6"></span>
+            <span class="nav-dot" data-index="7"></span>
+            <span class="nav-dot" data-index="8"></span>
+            <span class="nav-dot" data-index="9"></span>
+            <span class="nav-dot" data-index="10"></span>
+            <span class="nav-dot" data-index="11"></span>
+        </div>
+
+        <div class="slider-controls">
+            <button class="control-btn prev-btn">←</button>
+            <button class="control-btn next-btn">→</button>
+        </div>
+    </div>
+    <script src="./js/mydemo6.js"></script>
+    <script>
+        var texts = ['happy birthday', '天天开心', '❤️'];
+        fillText(document.getElementById('pinkboard'), texts)
+
+        // 照片轮播功能实现 - 优化版
+        document.addEventListener('DOMContentLoaded', function () {
+            const photoItems = document.querySelectorAll('.photo-item');
+            const navDots = document.querySelectorAll('.nav-dot');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loadProgress = document.getElementById('loadProgress');
+            let currentIndex = 0;
+            const totalPhotos = photoItems.length;
+            let slideInterval;
+            let slideCount = 0;
+            let loadedImages = 0; // 已加载完成的图片数量
+
+            // 1. 预加载所有图片
+            photoItems.forEach((img, index) => {
+                // 处理已缓存的图片
+                if (img.complete) {
+                    handleImageLoad();
+                    return;
+                }
+
+                // 监听图片加载成功
+                img.addEventListener('load', handleImageLoad);
+
+                // 监听图片加载失败（增加容错）
+                img.addEventListener('error', () => {
+                    // 加载失败时显示错误提示
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'img-error';
+                    errorDiv.textContent = `照片${index + 1}加载失败`;
+                    img.parentNode.insertBefore(errorDiv, img);
+                    handleImageLoad(); // 即使失败也继续轮播
+                });
+            });
+
+            // 图片加载完成后的回调
+            function handleImageLoad() {
+                loadedImages++;
+                // 更新加载进度
+                loadProgress.textContent = `${loadedImages}/${totalPhotos}`;
+                // 所有图片加载完成（或失败）后，隐藏加载提示并启动轮播
+                if (loadedImages === totalPhotos) {
+                    setTimeout(() => {
+                        loadingOverlay.style.opacity = 0;
+                        loadingOverlay.style.transition = 'opacity 0.8s ease';
+                        // 完全隐藏后移除DOM，避免遮挡
+                        setTimeout(() => loadingOverlay.remove(), 800);
+                        // 启动轮播
+                        startAutoPlay();
+                    }, 500);
+                }
+            }
+
+            // 2. 切换照片函数（优化：确保当前图片完全显示后再切换）
+            function showPhoto(index) {
+                // 移除当前活跃状态
+                photoItems[currentIndex].classList.remove('active');
+                navDots[currentIndex].classList.remove('active');
+
+                // 更新当前索引
+                currentIndex = (index + totalPhotos) % totalPhotos;
+
+                // 确保目标图片已加载（容错）
+                if (photoItems[currentIndex].complete) {
+                    photoItems[currentIndex].classList.add('active');
+                    navDots[currentIndex].classList.add('active');
+                } else {
+                    // 若目标图片未加载，显示当前图片（避免空白）
+                    photoItems[currentIndex].classList.add('active');
+                    navDots[currentIndex].classList.add('active');
+                }
+
+                // 增加播放计数
+                slideCount++;
+
+                // 所有照片播放完毕后跳转（保留原逻辑，增加延迟确保最后一张显示完整）
+                if (slideCount >= totalPhotos) {
+                    window.location.href = 'EasterEgg.html';
+                }
+            }
+
+            // 3. 自动播放函数（优化切换时间：3秒/张，确保照片能被看清）
+            function startAutoPlay() {
+                slideInterval = setInterval(() => {
+                    showPhoto(currentIndex + 1);
+                }, 3000); // 从2秒改为3秒，可根据需要调整（建议2.5-3秒）
+            }
+
+            // 禁用导航点点击（保留原逻辑）
+            navDots.forEach(dot => {
+                dot.style.pointerEvents = 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>
